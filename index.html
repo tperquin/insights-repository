@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Insights Repository — Sessy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Catamaran:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --purple:   #380594;
+  --grape:    #652AF6;
+  --aqua:     #44FAFE;
+  --pink:     #EB5BF6;
+  --apple:    #96FF02;
+  --offblack: #333333;
+  --warm-grey:#F9F9F9;
+  --cool-blue:#F8FCFF;
+  --white:    #FFFFFF;
+
+  --bg:       var(--cool-blue);
+  --surf:     var(--white);
+  --surf2:    var(--warm-grey);
+  --brd:      #E4E8F0;
+  --brd2:     #CDD3E0;
+  --txt:      var(--offblack);
+  --muted:    #6B7280;
+  --dim:      #9CA3AF;
+
+  --primary:  var(--grape);
+  --primary-bg: rgba(101,42,246,.08);
+  --primary-brd: rgba(101,42,246,.2);
+
+  --cta:      var(--apple);
+  --cta-txt:  var(--offblack);
+
+  --r:   12px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+
+  --grad: linear-gradient(135deg, var(--purple) 0%, var(--grape) 60%, var(--pink) 100%);
+  --grad-aqua: linear-gradient(135deg, var(--grape) 0%, var(--aqua) 100%);
+}
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Catamaran', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  height: 100vh;
+  overflow: hidden;
+}
+
+h1, h2, h3, h4, .logo-name, .main-title, .det-r, .form-card h2 {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+}
+
+.app { display: flex; height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 268px; min-width: 268px;
+  background: var(--purple);
+  display: flex; flex-direction: column;
+  box-shadow: 4px 0 24px rgba(56,5,148,.15);
+}
+
+.sb-head {
+  padding: 22px 18px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.logo { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+
+.logo-mark {
+  width: 32px; height: 32px;
+  background: var(--grad);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-name {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--white);
+  letter-spacing: -.2px;
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,.5);
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding-left: 42px;
+}
+
+.nav { display: flex; flex-direction: column; gap: 2px; padding: 14px 10px 0; }
+
+.nav-btn {
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: none;
+  cursor: pointer;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 13px; font-weight: 600;
+  transition: all .15s;
+  background: transparent;
+  color: rgba(255,255,255,.55);
+  text-align: left;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-btn:hover:not(.active) { background: rgba(255,255,255,.08); color: var(--white); }
+.nav-btn.active { background: rgba(255,255,255,.14); color: var(--white); }
+
+.nav-icon { width: 16px; height: 16px; opacity: .7; flex-shrink: 0; }
+.nav-btn.active .nav-icon { opacity: 1; }
+
+.sb-scroll { flex: 1; overflow-y: auto; }
+.sb-scroll::-webkit-scrollbar { width: 3px; }
+.sb-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius:2px; }
+
+.sec-lbl {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  color: rgba(255,255,255,.35);
+  padding: 12px 18px 5px;
+  font-family: 'Quicksand', sans-serif;
+}
+
+.t-item {
+  padding: 9px 12px; border-radius: var(--r-sm);
+  cursor: pointer; transition: all .15s;
+  margin: 0 8px 1px; border: 1px solid transparent;
+}
+.t-item:hover { background: rgba(255,255,255,.07); }
+.t-item.sel { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.15); }
+.t-item.sel-b { background: rgba(68,250,254,.12); border-color: rgba(68,250,254,.25); }
+
+.t-title {
+  font-size: 12.5px; font-weight: 600;
+  color: rgba(255,255,255,.9);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: 'Quicksand', sans-serif;
+}
+.t-meta { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 1px; }
+.t-sub  { font-size: 10.5px; color: rgba(255,255,255,.3); }
+
+.sb-empty { padding: 6px 18px; font-size: 12px; color: rgba(255,255,255,.3); }
+
+.sb-foot {
+  padding: 12px 10px;
+  border-top: 1px solid rgba(255,255,255,.1);
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.add-btn {
+  width: 100%; padding: 10px 14px;
+  background: var(--apple); color: var(--offblack);
+  border: none; border-radius: var(--r-sm);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all .15s;
+}
+.add-btn:hover { background: #a8ff1a; }
+
+.add-btn-sec {
+  width: 100%; padding: 8px 14px;
+  background: transparent;
+  color: rgba(255,255,255,.6);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: var(--r-sm);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.add-btn-sec:hover { border-color: rgba(255,255,255,.4); color: var(--white); }
+
+.sync-status {
+  font-size: 11px;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px 0 0;
+  min-height: 20px;
+  transition: color .3s;
+}
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.main-head {
+  padding: 16px 28px 14px;
+  border-bottom: 1px solid var(--brd);
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surf);
+  box-shadow: 0 1px 0 var(--brd);
+  flex-shrink: 0;
+}
+
+.main-title {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 20px; font-weight: 700;
+  color: var(--purple);
+  flex: 1;
+}
+
+.stat-badge {
+  font-size: 11.5px;
+  color: var(--grape);
+  background: var(--primary-bg);
+  padding: 4px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--primary-brd);
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 600;
+}
+
+/* ── BADGES ── */
+.badge {
+  display: inline-block; padding: 3px 9px;
+  border-radius: 20px; font-size: 10px;
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: .5px;
+  font-family: 'Quicksand', sans-serif;
+}
+.badge-i { background: rgba(68,250,254,.15); color: #0891b2; border: 1px solid rgba(68,250,254,.3); }
+.badge-p { background: var(--primary-bg); color: var(--grape); border: 1px solid var(--primary-brd); }
+.badge-s { background: rgba(235,91,246,.12); color: #9333ea; border: 1px solid rgba(235,91,246,.25); }
+.badge-o { background: var(--surf2); color: var(--muted); border: 1px solid var(--brd); }
+.badge-proj { background: rgba(56,5,148,.08); color: var(--purple); border: 1px solid rgba(56,5,148,.15); display:inline-block; padding:3px 9px; border-radius:20px; font-size:10px; font-weight:700; font-family:'Quicksand',sans-serif; }
+
+/* ── QUERY PANEL ── */
+.query-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.msgs {
+  flex: 1; overflow-y: auto;
+  padding: 24px 28px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.msgs::-webkit-scrollbar { width: 4px; }
+.msgs::-webkit-scrollbar-thumb { background: var(--brd2); border-radius: 2px; }
+
+.empty {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 10px; text-align: center; padding: 32px;
+  color: var(--muted);
+}
+
+.empty-icon {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: var(--grad);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 6px;
+}
+
+.empty h3 { font-family: 'Quicksand', sans-serif; font-size: 20px; font-weight: 700; color: var(--purple); }
+.empty p { font-size: 13.5px; max-width: 340px; line-height: 1.7; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.chip {
+  padding: 7px 14px;
+  background: var(--surf);
+  border: 1px solid var(--brd);
+  border-radius: 20px;
+  font-size: 12.5px; color: var(--grape);
+  cursor: pointer; transition: all .15s;
+  font-family: 'Catamaran', sans-serif;
+  font-weight: 500;
+}
+.chip:hover { border-color: var(--grape); background: var(--primary-bg); }
+
+.msg-user { display: flex; justify-content: flex-end; }
+.bubble-user {
+  background: var(--grad);
+  color: var(--white);
+  padding: 11px 16px;
+  border-radius: 16px 16px 4px 16px;
+  max-width: 68%; font-size: 13.5px; line-height: 1.65;
+  box-shadow: 0 2px 12px rgba(101,42,246,.2);
+}
+
+.msg-asst { display: flex; flex-direction: column; gap: 5px; }
+.msg-lbl {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: .9px; text-transform: uppercase;
+  color: var(--grape);
+  font-family: 'Quicksand', sans-serif;
+}
+.bubble-asst {
+  background: var(--surf);
+  border: 1px solid var(--brd);
+  padding: 14px 18px;
+  border-radius: 4px 16px 16px 16px;
+  font-size: 13.5px; line-height: 1.75; max-width: 90%;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.answer-para { margin-bottom: 8px; }
+.answer-para:last-of-type { margin-bottom: 0; }
+
+.citations {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--brd);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.cit-lbl {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: .8px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 2px;
+  font-family: 'Quicksand', sans-serif;
+}
+.cit-card {
+  background: var(--cool-blue);
+  border: 1px solid var(--brd);
+  border-left: 3px solid var(--grape);
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  padding: 8px 12px;
+}
+.cit-src { font-size: 11.5px; font-weight: 600; color: var(--grape); margin-bottom: 4px; font-family: 'Quicksand', sans-serif; }
+.cit-q { font-size: 12.5px; color: var(--muted); font-style: italic; line-height: 1.6; }
+
+.thinking {
+  background: var(--surf); border: 1px solid var(--brd);
+  padding: 12px 16px;
+  border-radius: 4px 16px 16px 16px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--muted); max-width: 220px;
+}
+.dots { display: flex; gap: 4px; }
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--grad);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.dot:nth-child(2) { animation-delay: .2s; }
+.dot:nth-child(3) { animation-delay: .4s; }
+@keyframes pulse { 0%,100%{opacity:.3;transform:scale(.8);}50%{opacity:1;transform:scale(1);} }
+
+.err-msg {
+  background: #fef2f2; border: 1px solid #fecaca;
+  border-radius: var(--r-sm); padding: 11px 14px;
+  font-size: 13px; color: #dc2626;
+}
+
+.input-bar {
+  padding: 14px 28px 16px;
+  border-top: 1px solid var(--brd);
+  background: var(--surf);
+  flex-shrink: 0;
+}
+.no-ts-warn {
+  font-size: 12px; color: #92400e;
+  background: #fffbeb; border: 1px solid #fde68a;
+  border-radius: var(--r-sm); padding: 8px 12px; margin-bottom: 10px;
+}
+.input-row { display: flex; gap: 8px; align-items: flex-end; }
+.q-input {
+  flex: 1; resize: none; overflow: hidden;
+  background: var(--warm-grey);
+  border: 1.5px solid var(--brd);
+  border-radius: var(--r-sm);
+  color: var(--txt);
+  font-family: 'Catamaran', sans-serif; font-size: 14px;
+  padding: 10px 14px; min-height: 42px; max-height: 120px;
+  transition: border-color .15s; outline: none;
+}
+.q-input::placeholder { color: var(--dim); }
+.q-input:focus { border-color: var(--grape); background: var(--white); }
+
+.send-btn {
+  width: 42px; height: 42px;
+  background: var(--grape);
+  color: var(--white);
+  border: none; border-radius: var(--r-sm);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .15s;
+  box-shadow: 0 2px 8px rgba(101,42,246,.3);
+}
+.send-btn:hover:not(:disabled) { background: var(--purple); }
+.send-btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.input-hint { font-size: 11px; color: var(--dim); margin-top: 6px; }
+.clr-btn {
+  padding: 4px 11px; background: transparent;
+  color: var(--muted); border: 1px solid var(--brd);
+  border-radius: var(--r-xs);
+  font-family: 'Quicksand', sans-serif; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.clr-btn:hover { color: var(--purple); border-color: var(--primary-brd); }
+
+/* ── PANELS ── */
+.panel { flex: 1; overflow-y: auto; padding: 24px 28px; }
+.panel::-webkit-scrollbar { width: 4px; }
+.panel::-webkit-scrollbar-thumb { background: var(--brd2); border-radius: 2px; }
+
+/* ── GRID CARDS ── */
+.t-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px,1fr)); gap: 12px; }
+
+.t-card {
+  background: var(--surf);
+  border: 1.5px solid var(--brd);
+  border-radius: var(--r); padding: 16px;
+  cursor: pointer; transition: all .15s;
+}
+.t-card:hover { border-color: var(--grape); box-shadow: 0 4px 16px rgba(101,42,246,.1); }
+.t-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.t-card-r { font-size: 20px; font-weight: 700; color: var(--purple); font-family: 'Quicksand', sans-serif; }
+.demo-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.demo-chip {
+  font-size: 10.5px; padding: 2px 8px; border-radius: 20px;
+  background: var(--surf2); border: 1px solid var(--brd); color: var(--muted);
+}
+.t-card-prev { font-size: 12px; color: var(--dim); line-height: 1.55; margin-top: 6px; }
+
+/* ── DETAIL ── */
+.det-card {
+  background: var(--surf);
+  border: 1.5px solid var(--brd);
+  border-radius: var(--r); padding: 24px; max-width: 880px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.det-sec { margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--brd); }
+.det-sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.det-sec-title {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px;
+  text-transform: uppercase; color: var(--grape); margin-bottom: 10px;
+  font-family: 'Quicksand', sans-serif;
+}
+.det-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.meta-chip {
+  font-size: 12px; padding: 4px 11px; border-radius: 20px;
+  background: var(--surf2); border: 1px solid var(--brd); color: var(--muted);
+}
+.notes-box {
+  font-size: 13px; color: var(--muted); line-height: 1.7;
+  background: var(--cool-blue); border-radius: var(--r-sm);
+  padding: 12px 14px; border: 1px solid var(--brd);
+}
+.t-body {
+  font-size: 12.5px; line-height: 1.9; color: #555;
+  white-space: pre-wrap; font-family: 'Catamaran', monospace;
+}
+.del-btn {
+  padding: 7px 14px; background: transparent;
+  color: #dc2626; border: 1px solid #fecaca;
+  border-radius: var(--r-xs);
+  font-family: 'Quicksand', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.del-btn:hover { background: #fef2f2; }
+.edit-btn {
+  padding: 7px 14px; background: transparent;
+  color: var(--muted); border: 1px solid var(--brd);
+  border-radius: var(--r-xs);
+  font-family: 'Quicksand', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.edit-btn:hover { color: var(--purple); border-color: var(--primary-brd); }
+.img-gallery { display: flex; flex-wrap: wrap; gap: 10px; }
+.img-thumb {
+  width: 160px; height: 110px; object-fit: cover;
+  border-radius: var(--r-sm); border: 1.5px solid var(--brd);
+  cursor: pointer; transition: all .15s;
+}
+.img-thumb:hover { border-color: var(--grape); }
+
+/* ── FORM ── */
+.form-card {
+  background: var(--surf); border: 1.5px solid var(--brd);
+  border-radius: var(--r); padding: 24px; max-width: 760px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.form-card h2 { color: var(--purple); font-size: 20px; margin-bottom: 22px; }
+.form-sec { margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--brd); }
+.form-sec:last-child { border-bottom: none; margin-bottom: 0; }
+.form-sec-title {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px;
+  text-transform: uppercase; color: var(--grape); margin-bottom: 14px;
+  font-family: 'Quicksand', sans-serif;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.form-group:last-child { margin-bottom: 0; }
+
+label {
+  font-size: 11px; font-weight: 700;
+  color: var(--muted); letter-spacing: .4px; text-transform: uppercase;
+  font-family: 'Quicksand', sans-serif;
+}
+
+input, select, textarea {
+  background: var(--warm-grey);
+  border: 1.5px solid var(--brd);
+  border-radius: var(--r-sm);
+  color: var(--txt);
+  font-family: 'Catamaran', sans-serif; font-size: 14px;
+  padding: 9px 13px; transition: border-color .15s; outline: none; width: 100%;
+}
+input::placeholder, textarea::placeholder { color: var(--dim); }
+input:focus, textarea:focus, select:focus { border-color: var(--grape); background: var(--white); }
+select option { background: var(--white); }
+textarea { resize: vertical; line-height: 1.7; }
+.char-ct { font-size: 11px; color: var(--dim); text-align: right; margin-top: -10px; }
+
+.form-actions { display: flex; gap: 8px; margin-top: 20px; }
+.cancel-btn {
+  padding: 10px 20px; background: transparent;
+  color: var(--muted); border: 1.5px solid var(--brd);
+  border-radius: var(--r-sm);
+  font-family: 'Quicksand', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .15s;
+}
+.cancel-btn:hover { color: var(--txt); border-color: var(--brd2); }
+.submit-btn {
+  padding: 10px 24px;
+  background: var(--apple); color: var(--offblack);
+  border: none; border-radius: var(--r-sm);
+  font-family: 'Quicksand', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .15s;
+  box-shadow: 0 2px 8px rgba(150,255,2,.25);
+}
+.submit-btn:hover:not(:disabled) { background: #a8ff1a; }
+.submit-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+.upload-area {
+  border: 1.5px dashed var(--brd2);
+  border-radius: var(--r-sm); padding: 18px;
+  text-align: center; cursor: pointer; transition: all .15s;
+  color: var(--muted); font-size: 13px;
+  background: var(--warm-grey);
+}
+.upload-area:hover { border-color: var(--grape); color: var(--grape); background: var(--primary-bg); }
+.upload-area input[type=file] { display: none; }
+.upload-status { font-size: 12px; color: #059669; margin-top: 5px; }
+
+.extract-btn {
+  padding: 8px 15px;
+  background: rgba(68,250,254,.12);
+  color: #0891b2;
+  border: 1px solid rgba(68,250,254,.35);
+  border-radius: var(--r-sm);
+  font-family: 'Quicksand', sans-serif; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all .15s;
+}
+.extract-btn:hover:not(:disabled) { background: rgba(68,250,254,.2); }
+.extract-btn:disabled { opacity: .5; cursor: not-allowed; }
+.extract-note { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+.img-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.img-preview { position: relative; }
+.img-preview img { width: 100px; height: 70px; object-fit: cover; border-radius: var(--r-sm); border: 1.5px solid var(--brd); }
+.img-remove {
+  position: absolute; top: -6px; right: -6px;
+  width: 18px; height: 18px;
+  background: #dc2626; border: none; border-radius: 50%;
+  color: #fff; font-size: 11px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── LIGHTBOX ── */
+.lightbox {
+  position: fixed; inset: 0;
+  background: rgba(56,5,148,.88);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200; cursor: pointer;
+}
+.lightbox img { max-width: 92vw; max-height: 92vh; border-radius: var(--r); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(56,5,148,.55);
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.modal {
+  background: var(--surf);
+  border: 1.5px solid var(--brd);
+  border-radius: var(--r); padding: 28px; max-width: 460px; width: 90%;
+  box-shadow: 0 16px 48px rgba(56,5,148,.2);
+}
+.modal h3 { font-family: 'Quicksand', sans-serif; font-size: 20px; color: var(--purple); margin-bottom: 8px; }
+.modal p { font-size: 13px; color: var(--muted); line-height: 1.75; margin-bottom: 18px; }
+.modal a { color: var(--grape); font-weight: 600; }
+.modal-row { display: flex; gap: 8px; }
+.modal-row input { flex: 1; }
+.modal-save {
+  padding: 10px 18px;
+  background: var(--apple); color: var(--offblack);
+  border: none; border-radius: var(--r-sm);
+  font-family: 'Quicksand', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+
+/* ── SETTINGS ── */
+.setup-step {
+  display: flex; gap: 12px; margin-bottom: 18px; padding-bottom: 18px;
+  border-bottom: 1px solid var(--brd);
+}
+.setup-step:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--grad); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 13px;
+  flex-shrink: 0;
+}
+.step-body { flex: 1; }
+.step-body h4 { font-size: 14px; color: var(--purple); margin-bottom: 4px; }
+.step-body p { font-size: 12.5px; color: var(--muted); line-height: 1.7; margin: 0; }
+.step-body code {
+  background: var(--surf2); padding: 1px 6px; border-radius: 4px;
+  font-size: 12px; color: var(--grape);
+}
+
+.conn-ok { color: #059669; font-size: 13px; font-weight: 600; }
+.conn-err { color: #dc2626; font-size: 13px; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--brd2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M17 4H9a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3H7" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="logo-name">Insights</span>
+      </div>
+      <div class="logo-sub">Research repository</div>
+    </div>
+
+    <div class="nav">
+      <button class="nav-btn active" id="nav-ask" onclick="setView('query')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+        Stel een vraag
+      </button>
+      <button class="nav-btn" id="nav-lib" onclick="setView('library')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>
+        Respondenten
+      </button>
+      <button class="nav-btn" id="nav-proj" onclick="setView('projects')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v8.25A2.25 2.25 0 0 0 4.5 16.5h15a2.25 2.25 0 0 0 2.25-2.25v-5.25A2.25 2.25 0 0 0 19.5 6.75h-7.69Z"/></svg>
+        Onderzoeken
+      </button>
+      <button class="nav-btn" id="nav-set" onclick="setView('settings')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+        Instellingen
+      </button>
+    </div>
+
+    <div class="sb-scroll" id="sb-list"></div>
+
+    <div class="sb-foot">
+      <button class="add-btn" onclick="setView('add-r')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        Respondent toevoegen
+      </button>
+      <button class="add-btn-sec" onclick="setView('add-p')">+ Nieuw onderzoek</button>
+      <div style="display:flex;gap:5px;margin-top:2px;">
+        <button class="add-btn-sec" style="flex:1;font-size:11px;" onclick="exportData()">Exporteer</button>
+        <button class="add-btn-sec" style="flex:1;font-size:11px;" onclick="document.getElementById('import-file').click()">Importeer</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+      <div class="sync-status" id="sync-st"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main"></main>
+</div>
+
+<!-- MODAL: Anthropic API key -->
+<div class="modal-overlay" id="modal" style="display:none;">
+  <div class="modal">
+    <h3>API key instellen</h3>
+    <p>Om vragen te stellen aan je repository heb je een Anthropic API key nodig. Je kunt deze instellen bij Instellingen, of hier direct invoeren.</p>
+    <div class="modal-row">
+      <input type="password" id="key-input" placeholder="sk-ant-..." />
+      <button class="modal-save" onclick="saveKeyModal()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" style="display:none;" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="Visuele output" />
+</div>
+
+<script>
+/* ===== CONFIG & STORAGE ===== */
+const CFG_KEY = 'ir-cfg-v1';
+const CACHE_KEY = 'ir-data-v1';
+
+function getCfg() { try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch { return {}; } }
+function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+function isGHConfigured() { const c = getCfg(); return !!(c.ghToken && c.ghOwner && c.ghRepo); }
+function getAK() { return getCfg().anthropicKey || ''; }
+
+function getCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch { return null; } }
+function setCache() {
+  localStorage.setItem(CACHE_KEY, JSON.stringify({
+    respondents: S.respondents, projects: S.projects, sha: dataSha, ts: Date.now()
+  }));
+}
+
+/* ===== GITHUB API ===== */
+let dataSha = null;
+let ghBusy = false;
+
+async function ghLoad() {
+  const c = getCfg();
+  const url = `https://api.github.com/repos/${encodeURIComponent(c.ghOwner)}/${encodeURIComponent(c.ghRepo)}/contents/data.json`;
+  const res = await fetch(url, {
+    headers: { 'Authorization': `Bearer ${c.ghToken}`, 'Accept': 'application/vnd.github.v3+json' }
+  });
+  if (res.status === 404) { dataSha = null; return { respondents: [], projects: [] }; }
+  if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.message || `GitHub fout ${res.status}`); }
+  const file = await res.json();
+  dataSha = file.sha;
+  let raw;
+  if (file.content) {
+    raw = decodeURIComponent(escape(atob(file.content.replace(/\n/g, ''))));
+  } else {
+    const bRes = await fetch(file.git_url, { headers: { 'Authorization': `Bearer ${c.ghToken}` } });
+    const blob = await bRes.json();
+    raw = decodeURIComponent(escape(atob(blob.content.replace(/\n/g, ''))));
+  }
+  return JSON.parse(raw);
+}
+
+async function ghSave() {
+  if (ghBusy) return;
+  ghBusy = true;
+  setSyncSt('saving');
+  try {
+    const c = getCfg();
+    const url = `https://api.github.com/repos/${encodeURIComponent(c.ghOwner)}/${encodeURIComponent(c.ghRepo)}/contents/data.json`;
+    const jsonStr = JSON.stringify({ respondents: S.respondents, projects: S.projects }, null, 2);
+    const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+    const body = { message: `Data update ${new Date().toLocaleString('nl-NL')}`, content: encoded };
+    if (dataSha) body.sha = dataSha;
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${c.ghToken}`, 'Content-Type': 'application/json', 'Accept': 'application/vnd.github.v3+json' },
+      body: JSON.stringify(body)
+    });
+    if (res.status === 409) { setSyncSt('conflict'); return; }
+    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.message || 'Opslaan mislukt'); }
+    const result = await res.json();
+    dataSha = result.content.sha;
+    setCache();
+    setSyncSt('saved');
+  } catch (err) {
+    console.error('GitHub save failed:', err);
+    setSyncSt('error');
+  } finally {
+    ghBusy = false;
+  }
+}
+
+let saveTimer = null;
+function scheduleSave() {
+  setCache();
+  if (!isGHConfigured()) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => ghSave(), 400);
+}
+
+/* ===== SYNC STATUS ===== */
+let syncSt = 'idle';
+function setSyncSt(st) {
+  syncSt = st;
+  const el = document.getElementById('sync-st');
+  if (!el) return;
+  const map = {
+    idle: ['', 'transparent'],
+    loading: ['Laden van GitHub...', 'rgba(68,250,254,.7)'],
+    saving: ['Opslaan naar GitHub...', 'rgba(68,250,254,.7)'],
+    saved: ['Opgeslagen', 'rgba(150,255,2,.7)'],
+    error: ['Fout bij synchroniseren', 'rgba(220,38,38,.7)'],
+    conflict: ['Conflict — herlaad de pagina', 'rgba(220,38,38,.7)'],
+    offline: ['Alleen lokaal opgeslagen', 'rgba(255,255,255,.35)']
+  };
+  const [txt, col] = map[st] || ['', 'transparent'];
+  el.textContent = txt;
+  el.style.color = col;
+  if (st === 'saved') setTimeout(() => { if (syncSt === 'saved') setSyncSt('idle'); }, 3000);
+}
+
+/* ===== STATE ===== */
+const SUGG = ['Welke frustraties kwamen het vaakst voor?','Wat vonden respondenten het meest verwarrend?','Welke positieve ervaringen werden beschreven?','Zijn er terugkerende thema\'s over onderzoeken heen?','Hoe reageerden respondenten op het prototype?','Wat verraste respondenten het meest?'];
+let S = { respondents: [], projects: [], view: 'query', selR: null, selP: null, msgs: [], loading: false, err: '', pendingQ: '', formImgs: [] };
+
+/* ===== HELPERS ===== */
+function e(s) { if (!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function tl(t) { return { interview:'Interview', prototype:'Prototype test', survey:'Survey', other:'Other' }[t] || 'Other'; }
+function bc(t) { return { interview:'badge-i', prototype:'badge-p', survey:'badge-s', other:'badge-o' }[t] || 'badge-o'; }
+function pTitle(id) { const p = S.projects.find(x => x.id === id); return p ? p.title : '\u2014'; }
+
+/* ===== NAVIGATION ===== */
+function setView(v, id) {
+  S.view = v;
+  S.selR = (v === 'det-r' && id) ? S.respondents.find(x => x.id === id) : null;
+  S.selP = (v === 'det-p' && id) ? S.projects.find(x => x.id === id) : null;
+  if (v !== 'add-r') S.formImgs = [];
+  ['nav-ask','nav-lib','nav-proj','nav-set'].forEach(n => document.getElementById(n)?.classList.remove('active'));
+  if (v === 'query') document.getElementById('nav-ask').classList.add('active');
+  else if (['library','det-r','add-r'].includes(v)) document.getElementById('nav-lib').classList.add('active');
+  else if (['projects','det-p','add-p'].includes(v)) document.getElementById('nav-proj').classList.add('active');
+  else if (v === 'settings') document.getElementById('nav-set').classList.add('active');
+  renderSB(); renderMain();
+}
+
+/* ===== SIDEBAR ===== */
+function renderSB() {
+  const el = document.getElementById('sb-list');
+  let h = '<div class="sec-lbl">Onderzoeken</div>';
+  if (!S.projects.length) h += '<div class="sb-empty">Nog geen onderzoeken</div>';
+  else S.projects.forEach(p => {
+    const cnt = S.respondents.filter(r => r.projectId === p.id).length;
+    const s = S.selP?.id === p.id ? 'sel-b' : '';
+    h += `<div class="t-item ${s}" onclick="setView('det-p','${p.id}')"><div class="t-title">${e(p.title)}</div><div class="t-meta">${cnt} respondent${cnt === 1 ? '' : 'en'}</div></div>`;
+  });
+  h += '<div class="sec-lbl" style="margin-top:6px;">Respondenten</div>';
+  if (!S.respondents.length) h += '<div class="sb-empty">Nog geen respondenten</div>';
+  else S.respondents.forEach(r => {
+    const s = S.selR?.id === r.id ? 'sel' : '';
+    h += `<div class="t-item ${s}" onclick="setView('det-r','${r.id}')"><div class="t-title">${e(r.rNr)} \u00b7 ${tl(r.type)}</div><div class="t-meta">${e(pTitle(r.projectId))}</div><div class="t-sub">${r.date || ''}</div></div>`;
+  });
+  el.innerHTML = h;
+}
+
+/* ===== MAIN RENDER ===== */
+function renderMain() {
+  const el = document.getElementById('main');
+  if (S.view === 'query') { el.innerHTML = buildQ(); initQ(); }
+  else if (S.view === 'library') el.innerHTML = buildLib();
+  else if (S.view === 'det-r') el.innerHTML = buildDetR();
+  else if (S.view === 'det-p') el.innerHTML = buildDetP();
+  else if (S.view === 'projects') el.innerHTML = buildProj();
+  else if (S.view === 'add-r') { el.innerHTML = buildAddR(); initAddR(); }
+  else if (S.view === 'add-p') el.innerHTML = buildAddP();
+  else if (S.view === 'settings') el.innerHTML = buildSettings();
+}
+
+/* ===== QUERY VIEW ===== */
+function buildQ() {
+  let mh = ''; const tot = S.respondents.length;
+  if (!S.msgs.length && !S.loading) {
+    const cs = SUGG.map(s => `<button class="chip" onclick="doSend('${e(s)}')">${e(s)}</button>`).join('');
+    mh = `<div class="empty"><div class="empty-icon"><svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg></div><h3>Stel een vraag over je onderzoek</h3><p>Doorzoek alle ${tot} respondent${tot === 1 ? '' : 'en'} en krijg onderbouwde antwoorden met bronvermelding per respondent.</p><div class="chips">${cs}</div></div>`;
+  } else {
+    S.msgs.forEach(m => {
+      if (m.role === 'user') mh += `<div class="msg-user"><div class="bubble-user">${e(m.content)}</div></div>`;
+      else {
+        const ps = (m.text || m.content).split('\n').filter(Boolean).map(p => `<p class="answer-para">${e(p)}</p>`).join('');
+        let ch = '';
+        if (m.citations?.length) {
+          const cd = m.citations.map(c => `<div class="cit-card"><div class="cit-src">${e(c.source)}</div><div class="cit-q">"${e(c.quote)}"</div></div>`).join('');
+          ch = `<div class="citations"><div class="cit-lbl">Bronnen (${m.citations.length})</div>${cd}</div>`;
+        }
+        mh += `<div class="msg-asst"><div class="msg-lbl">Insights</div><div class="bubble-asst">${ps}${ch}</div></div>`;
+      }
+    });
+    if (S.loading) mh += `<div class="msg-asst"><div class="msg-lbl">Insights</div><div class="thinking"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>Transcripts doorzoeken\u2026</div></div>`;
+    if (S.err) mh += `<div class="err-msg">${e(S.err)}</div>`;
+  }
+  const warn = tot === 0 ? '<div class="no-ts-warn">Voeg eerst minstens \u00e9\u00e9n respondent toe voordat je een vraag stelt.</div>' : '';
+  const dis = tot === 0 || S.loading ? 'disabled' : '';
+  const clr = S.msgs.length ? `<button class="clr-btn" onclick="clrChat()">Wis gesprek</button>` : '';
+  return `<div class="main-head"><span class="main-title">Stel een vraag</span><span class="stat-badge">${tot} respondent${tot === 1 ? '' : 'en'}</span>${clr}</div><div class="query-panel"><div class="msgs" id="msgs">${mh}<div id="me"></div></div><div class="input-bar">${warn}<div class="input-row"><textarea id="qi" class="q-input" rows="1" placeholder="Wat zeiden respondenten over\u2026" ${dis}></textarea><button class="send-btn" ${dis} onclick="doSend()"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg></button></div><div class="input-hint">Enter om te versturen \u00b7 Shift+Enter voor nieuwe regel</div></div></div>`;
+}
+function initQ() {
+  const i = document.getElementById('qi');
+  if (i) {
+    i.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); doSend(); } });
+    i.addEventListener('input', () => { i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight, 120) + 'px'; });
+  }
+  document.getElementById('me')?.scrollIntoView({ behavior: 'smooth' });
+}
+function clrChat() { S.msgs = []; S.err = ''; renderMain(); }
+function doSend(q) {
+  const i = document.getElementById('qi');
+  const t = (q || (i && i.value) || '').trim();
+  if (!t || S.loading || !S.respondents.length) return;
+  if (!getAK()) { S.pendingQ = t; document.getElementById('modal').style.display = 'flex'; return; }
+  if (i) i.value = '';
+  S.err = ''; S.msgs.push({ role: 'user', content: t }); S.loading = true;
+  renderMain(); initQ(); callClaude(t);
+}
+
+function buildCorpus() {
+  return S.respondents.map((r, i) => {
+    const proj = S.projects.find(p => p.id === r.projectId);
+    const demo = [r.dem?.age ? `Leeftijd: ${r.dem.age}` : '', r.dem?.loc ? `Woonplaats: ${r.dem.loc}` : '', r.dem?.kids ? `Kinderen: ${r.dem.kids}` : '', r.dem?.other ? `Overig: ${r.dem.other}` : ''].filter(Boolean).join(' | ');
+    return [`=== RESPONDENT ${i + 1}: ${r.rNr} ===`, `Type: ${tl(r.type)}`, `Datum: ${r.date || 'Onbekend'}`, r.ctxDate ? `Tijdgeest: ${r.ctxDate}` : '', demo ? `Profiel: ${demo}` : '', proj ? `Onderzoek: ${proj.title}` : '', proj?.description ? `Onderzoeksopzet: ${proj.description}` : '', r.notes ? `Toelichting: ${r.notes}` : '', '', r.content].filter(x => x !== undefined && x !== null && x !== '').join('\n');
+  }).join('\n\n');
+}
+
+async function callClaude(q) {
+  const corpus = buildCorpus();
+  const sys = `Je bent een AI research analist voor een Insights Repository. Beantwoord vragen uitsluitend op basis van de aangeleverde transcripts \u2014 verzin nooit informatie die er niet in staat.\n\nVoor elke bewering citeer je de bron bij respondent-nummer en voeg je een korte woordelijke quote toe (max 2 zinnen). Formaat: [Bron: "RESPONDENT-NUMMER" \u2014 "exacte quote"]\n\nWees analytisch maar beknopt \u2014 begin met het inzicht, onderbouw daarna met bewijs.\n\nCORPUS:\n${corpus}`;
+  const hist = [...S.msgs.slice(0, -1).slice(-10).map(m => ({ role: m.role, content: m.content })), { role: 'user', content: q }];
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': getAK(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1400, system: sys, messages: hist })
+    });
+    const d = await res.json();
+    if (d.error) throw new Error(d.error.message);
+    const raw = d.content?.find(b => b.type === 'text')?.text || '';
+    const cits = [];
+    const tx = raw.replace(/\[Bron:\s*"([^"]+)"\s*[\u2014\u2013-]+\s*"([^"]+)"\]/g, (_, s, q2) => { cits.push({ source: s, quote: q2 }); return ''; }).trim();
+    S.msgs.push({ role: 'assistant', content: raw, text: tx, citations: cits });
+  } catch (ex) { S.err = ex.message || 'Er ging iets mis.'; }
+  finally { S.loading = false; renderMain(); initQ(); }
+}
+
+/* ===== LIBRARY VIEW ===== */
+function buildLib() {
+  if (!S.respondents.length) return `<div class="main-head"><span class="main-title">Respondenten</span><span class="stat-badge">0</span></div><div class="panel"><div class="empty" style="margin-top:40px;"><div class="empty-icon"><svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg></div><h3>Nog geen respondenten</h3><p>Voeg je eerste respondent toe via de knop in de zijbalk.</p></div></div>`;
+  const cards = S.respondents.map(r => {
+    const demo = [r.dem?.age ? `${r.dem.age} jaar` : '', r.dem?.loc || '', r.dem?.kids ? `${r.dem.kids} kinderen` : ''].filter(Boolean).map(d => `<span class="demo-chip">${e(d)}</span>`).join('');
+    return `<div class="t-card" onclick="setView('det-r','${r.id}')"><div class="t-card-top"><span class="t-card-r">${e(r.rNr)}</span><span class="badge ${bc(r.type)}">${tl(r.type)}</span></div><div style="font-size:12px;color:var(--muted);margin-bottom:4px;">${e(pTitle(r.projectId))} ${r.date ? '\u00b7 ' + r.date : ''}</div>${demo ? `<div class="demo-row">${demo}</div>` : ''}<div class="t-card-prev">${e((r.content || '').slice(0, 90))}\u2026</div></div>`;
+  }).join('');
+  return `<div class="main-head"><span class="main-title">Respondenten</span><span class="stat-badge">${S.respondents.length}</span></div><div class="panel"><div class="t-grid">${cards}</div></div>`;
+}
+
+/* ===== DETAIL: RESPONDENT ===== */
+function buildDetR() {
+  const r = S.selR; if (!r) return '';
+  const proj = S.projects.find(p => p.id === r.projectId);
+  const demo = [r.dem?.age ? `${r.dem.age} jaar` : '', r.dem?.loc || '', r.dem?.kids ? `${r.dem.kids}` : '', r.dem?.other || ''].filter(Boolean).map(d => `<span class="meta-chip">${e(d)}</span>`).join('');
+  const imgs = (r.images || []).map((src, i) => `<img class="img-thumb" src="${src}" onclick="openLB('${r.id}',${i})" />`).join('');
+  return `<div class="main-head"><span style="font-family:'Quicksand',sans-serif;font-size:26px;font-weight:700;color:var(--purple);margin-right:8px;">${e(r.rNr)}</span><span class="main-title" style="font-size:16px;">${tl(r.type)}</span><button class="edit-btn" onclick="startEditR('${r.id}')">Bewerken</button><button class="del-btn" onclick="delR('${r.id}')">Verwijderen</button></div><div class="panel"><div class="det-card"><div class="det-sec"><div class="det-sec-title">Respondentprofiel</div><div class="det-meta"><span class="badge ${bc(r.type)}">${tl(r.type)}</span>${r.date ? `<span class="meta-chip">${r.date}</span>` : ''} ${proj ? `<span class="badge-proj">${e(proj.title)}</span>` : ''} ${demo}</div>${r.ctxDate ? `<div style="margin-top:12px;"><div class="det-sec-title">Tijdgeest</div><div class="notes-box">${e(r.ctxDate)}</div></div>` : ''} ${r.notes ? `<div style="margin-top:12px;"><div class="det-sec-title">Toelichting respondent</div><div class="notes-box">${e(r.notes)}</div></div>` : ''}</div>${imgs ? `<div class="det-sec"><div class="det-sec-title">Visuele output (${(r.images || []).length})</div><div class="img-gallery">${imgs}</div></div>` : ''}<div class="det-sec"><div class="det-sec-title">Transcript</div><div class="t-body">${e(r.content || '')}</div></div></div></div>`;
+}
+function delR(id) { if (!confirm('Respondent verwijderen?')) return; S.respondents = S.respondents.filter(x => x.id !== id); scheduleSave(); setView('library'); }
+function startEditR(id) { S.selR = S.respondents.find(x => x.id === id); S.formImgs = [...(S.selR.images || [])]; S.view = 'add-r'; renderSB(); const el = document.getElementById('main'); el.innerHTML = buildAddR(S.selR); initAddR(S.selR); }
+
+/* ===== DETAIL: PROJECT ===== */
+function buildDetP() {
+  const p = S.selP; if (!p) return '';
+  const rs = S.respondents.filter(r => r.projectId === p.id);
+  const cards = rs.length ? rs.map(r => `<div class="t-card" onclick="setView('det-r','${r.id}')"><div class="t-card-top"><span class="t-card-r">${e(r.rNr)}</span><span class="badge ${bc(r.type)}">${tl(r.type)}</span></div><div style="font-size:12px;color:var(--muted);">${r.date || ''}</div><div class="t-card-prev">${e((r.content || '').slice(0, 80))}\u2026</div></div>`).join('') : '<div style="color:var(--dim);font-size:13px;grid-column:1/-1;">Nog geen respondenten gekoppeld.</div>';
+  return `<div class="main-head"><span class="main-title">${e(p.title)}</span><button class="edit-btn" onclick="startEditP('${p.id}')">Bewerken</button><button class="del-btn" onclick="delP('${p.id}')">Verwijderen</button></div><div class="panel"><div class="det-card" style="max-width:100%;">${p.dateStart || p.dateEnd ? `<div class="det-sec"><div class="det-sec-title">Looptijd</div><div class="det-meta"><span class="meta-chip">${p.dateStart || '?'} \u2013 ${p.dateEnd || 'heden'}</span></div></div>` : ''} ${p.description ? `<div class="det-sec"><div class="det-sec-title">Onderzoeksopzet &amp; context</div><div class="notes-box">${e(p.description)}</div></div>` : ''} ${p.contextNotes ? `<div class="det-sec"><div class="det-sec-title">Tijdgeest / externe factoren</div><div class="notes-box">${e(p.contextNotes)}</div></div>` : ''} ${p.script ? `<div class="det-sec"><div class="det-sec-title">Interviewscript</div><div class="t-body">${e(p.script)}</div></div>` : ''}<div class="det-sec" style="border:none;margin:0;padding:0;"><div class="det-sec-title">Respondenten (${rs.length})</div><div class="t-grid" style="margin-top:12px;">${cards}</div></div></div></div>`;
+}
+function delP(id) { if (!confirm('Onderzoek verwijderen? Respondenten blijven behouden.')) return; S.projects = S.projects.filter(x => x.id !== id); S.respondents.forEach(r => { if (r.projectId === id) r.projectId = ''; }); scheduleSave(); setView('projects'); }
+function startEditP(id) { S.selP = S.projects.find(x => x.id === id); S.view = 'add-p'; renderSB(); renderMain(); }
+
+/* ===== PROJECTS VIEW ===== */
+function buildProj() {
+  if (!S.projects.length) return `<div class="main-head"><span class="main-title">Onderzoeken</span></div><div class="panel"><div class="empty" style="margin-top:40px;"><div class="empty-icon"><svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v8.25A2.25 2.25 0 0 0 4.5 16.5h15a2.25 2.25 0 0 0 2.25-2.25v-5.25A2.25 2.25 0 0 0 19.5 6.75h-7.69Z"/></svg></div><h3>Nog geen onderzoeken</h3><p>Maak een onderzoek aan om respondenten aan te koppelen.</p></div></div>`;
+  const cards = S.projects.map(p => {
+    const cnt = S.respondents.filter(r => r.projectId === p.id).length;
+    return `<div class="t-card" onclick="setView('det-p','${p.id}')"><div class="t-card-top"><span class="badge-proj">Onderzoek</span><span style="font-size:12px;color:var(--muted);">${cnt} respondenten</span></div><div style="font-family:'Quicksand',sans-serif;font-size:15px;font-weight:700;color:var(--purple);margin:7px 0 3px;">${e(p.title)}</div>${p.dateStart ? `<div style="font-size:12px;color:var(--muted);">${p.dateStart}${p.dateEnd ? ' \u2013 ' + p.dateEnd : ''}</div>` : ''} ${p.description ? `<div class="t-card-prev">${e(p.description.slice(0, 100))}\u2026</div>` : ''}</div>`;
+  }).join('');
+  return `<div class="main-head"><span class="main-title">Onderzoeken</span><span class="stat-badge">${S.projects.length}</span></div><div class="panel"><div class="t-grid">${cards}</div></div>`;
+}
+
+/* ===== ADD/EDIT RESPONDENT ===== */
+function buildAddR(ed) {
+  const r = ed || { rNr: '', projectId: '', type: 'interview', date: '', ctxDate: '', dem: { age: '', loc: '', kids: '', other: '' }, notes: '', content: '', images: [] };
+  const opts = S.projects.map(p => `<option value="${p.id}" ${r.projectId === p.id ? 'selected' : ''}>${e(p.title)}</option>`).join('');
+  const isEd = !!ed;
+  return `<div class="main-head"><span class="main-title">${isEd ? 'Respondent bewerken' : 'Respondent toevoegen'}</span></div><div class="panel"><div class="form-card"><h2>${isEd ? 'Respondent bewerken' : 'Nieuw respondentdossier'}</h2>
+  <div class="form-sec"><div class="form-sec-title">Identificatie</div><div class="form-row"><div class="form-group"><label>Respondent nummer *</label><input id="f-nr" value="${e(r.rNr)}" placeholder="bijv. R1, R12" oninput="chkSub()" /></div><div class="form-group"><label>Type</label><select id="f-type"><option value="interview" ${r.type === 'interview' ? 'selected' : ''}>User interview</option><option value="prototype" ${r.type === 'prototype' ? 'selected' : ''}>Prototype test</option><option value="survey" ${r.type === 'survey' ? 'selected' : ''}>Survey</option><option value="other" ${r.type === 'other' ? 'selected' : ''}>Anders</option></select></div></div><div class="form-row"><div class="form-group"><label>Onderzoek</label><select id="f-proj"><option value="">\u2014 Niet gekoppeld \u2014</option>${opts}</select></div><div class="form-group"><label>Datum onderzoek</label><input id="f-date" type="date" value="${r.date || ''}" /></div></div></div>
+  <div class="form-sec"><div class="form-sec-title">Demografische kenmerken</div><div class="form-row-3"><div class="form-group"><label>Leeftijd</label><input id="f-age" value="${e(r.dem?.age || '')}" placeholder="bijv. 34" /></div><div class="form-group"><label>Woonplaats</label><input id="f-loc" value="${e(r.dem?.loc || '')}" placeholder="bijv. Amsterdam" /></div><div class="form-group"><label>Kinderen</label><input id="f-kids" value="${e(r.dem?.kids || '')}" placeholder="bijv. 2" /></div></div><div class="form-group"><label>Overige kenmerken</label><input id="f-other" value="${e(r.dem?.other || '')}" placeholder="bijv. werkt parttime, hbo-opgeleid" /></div><button class="extract-btn" id="xbtn" onclick="extractDemo()" disabled>Automatisch invullen uit transcript</button><div class="extract-note">Plak of upload eerst de transcriptie, dan haalt AI de kenmerken eruit.</div></div>
+  <div class="form-sec"><div class="form-sec-title">Context &amp; toelichting</div><div class="form-group"><label>Tijdgeest / context rondom onderzoeksdatum</label><input id="f-ctx" value="${e(r.ctxDate || '')}" placeholder="bijv. hoge inflatie, nieuw iDEAL-beleid, corona-herstelperiode" /></div><div class="form-group"><label>Toelichting respondent of sessie</label><textarea id="f-notes" rows="3" placeholder="Bijzonderheden\u2026">${e(r.notes || '')}</textarea></div></div>
+  <div class="form-sec"><div class="form-sec-title">Transcript</div><div class="form-group"><label>Word-bestand uploaden (.docx)</label><div class="upload-area" onclick="document.getElementById('f-docx').click()"><input type="file" id="f-docx" accept=".docx" onchange="hdocx(event)" />Klik hier om een .docx bestand te selecteren</div><div id="docx-st" class="upload-status" style="display:none;"></div></div><div class="form-group"><label>Of plak de transcriptie direct</label><textarea id="f-cnt" rows="12" placeholder="Plak hier de volledige transcriptie\u2026" oninput="onCnt()">${e(r.content || '')}</textarea><div class="char-ct" id="char-ct">${(r.content || '').length.toLocaleString()} tekens</div></div></div>
+  <div class="form-sec"><div class="form-sec-title">Visuele output \u2014 optioneel</div><div class="upload-area" onclick="document.getElementById('f-imgs').click()"><input type="file" id="f-imgs" accept="image/*,.pdf" multiple onchange="hImgs(event)" />Klik om Miro-screenshots of PDF's toe te voegen</div><div id="img-progress" style="display:none;font-size:12px;color:var(--grape);margin-top:6px;font-family:'Quicksand',sans-serif;font-weight:600;"></div><div id="img-list" class="img-list"></div></div>
+  <div class="form-actions"><button class="cancel-btn" onclick="setView('library')">Annuleren</button><button class="submit-btn" id="sub-btn" disabled onclick="saveRsp('${isEd ? r.id : ''}')">${isEd ? 'Wijzigingen opslaan' : 'Toevoegen aan repository'}</button></div></div></div>`;
+}
+function initAddR(ed) { if (ed) S.formImgs = [...(ed.images || [])]; else S.formImgs = []; renderImgList(); chkSub(); }
+function renderImgList() { const el = document.getElementById('img-list'); if (el) el.innerHTML = S.formImgs.map((s, i) => `<div class="img-preview"><img src="${s}" /><button class="img-remove" onclick="rmImg(${i})">x</button></div>`).join(''); }
+function rmImg(i) { S.formImgs.splice(i, 1); renderImgList(); }
+function chkSub() { const nr = document.getElementById('f-nr')?.value.trim() || ''; const cnt = document.getElementById('f-cnt')?.value.trim() || ''; const b = document.getElementById('sub-btn'); if (b) b.disabled = !nr || !cnt; const x = document.getElementById('xbtn'); if (x) x.disabled = !cnt; }
+function onCnt() { const el = document.getElementById('f-cnt'); if (!el) return; const cc = document.getElementById('char-ct'); if (cc) cc.textContent = el.value.length.toLocaleString() + ' tekens'; chkSub(); }
+
+async function hdocx(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const st = document.getElementById('docx-st'); st.style.display = 'block'; st.style.color = 'var(--muted)'; st.textContent = 'Bezig met inladen\u2026';
+  try { const buf = await file.arrayBuffer(); const res = await mammoth.extractRawText({ arrayBuffer: buf }); document.getElementById('f-cnt').value = res.value; st.style.color = '#059669'; st.textContent = `Ingeladen: ${file.name}`; onCnt(); }
+  catch (x) { st.style.color = '#dc2626'; st.textContent = 'Kon het bestand niet lezen. Probeer plakken.'; }
+}
+
+async function hImgs(ev) {
+  const files = Array.from(ev.target.files);
+  const prog = document.getElementById('img-progress');
+  if (prog) { prog.style.display = 'block'; prog.textContent = 'Bestanden verwerken...'; }
+  for (const f of files) {
+    if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
+      await handlePdf(f);
+    } else {
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+      S.formImgs.push(b64);
+    }
+  }
+  if (prog) prog.style.display = 'none';
+  renderImgList();
+}
+
+async function handlePdf(file) {
+  const prog = document.getElementById('img-progress');
+  try {
+    if (!window.pdfjsLib) throw new Error('PDF.js niet geladen');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const total = pdf.numPages;
+    for (let i = 1; i <= total; i++) {
+      if (prog) prog.textContent = `PDF pagina ${i} van ${total}...`;
+      const page = await pdf.getPage(i);
+      const scale = 1.5;
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      S.formImgs.push(canvas.toDataURL('image/jpeg', 0.6));
+    }
+  } catch (err) { alert('PDF kon niet worden verwerkt: ' + err.message); }
+}
+
+async function extractDemo() {
+  const cnt = document.getElementById('f-cnt')?.value.trim(); if (!cnt) return;
+  if (!getAK()) { document.getElementById('modal').style.display = 'flex'; return; }
+  const btn = document.getElementById('xbtn'); btn.disabled = true; btn.textContent = 'Bezig\u2026';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': getAK(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 300, messages: [{ role: 'user', content: `Haal uit deze interviewtranscriptie demografische kenmerken van de respondent op als ze vermeld worden. Geef ALLEEN een JSON object met: age (string of leeg), loc (woonplaats, string of leeg), kids (kinderen, string of leeg), other (overige relevante kenmerken, string of leeg). Geen uitleg, alleen JSON.\n\nTRANSCRIPT:\n${cnt.slice(0, 3000)}` }] })
+    });
+    const d = await res.json(); const raw = d.content?.find(b => b.type === 'text')?.text || '{}';
+    const demo = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    if (demo.age) document.getElementById('f-age').value = demo.age;
+    if (demo.loc) document.getElementById('f-loc').value = demo.loc;
+    if (demo.kids) document.getElementById('f-kids').value = demo.kids;
+    if (demo.other) document.getElementById('f-other').value = demo.other;
+  } catch (x) { alert('Kon gegevens niet ophalen: ' + (x.message || 'onbekende fout')); }
+  finally { btn.disabled = false; btn.textContent = 'Automatisch invullen uit transcript'; }
+}
+
+function saveRsp(editId) {
+  const nr = document.getElementById('f-nr')?.value.trim(); const cnt = document.getElementById('f-cnt')?.value.trim(); if (!nr || !cnt) return;
+  const r = { id: editId || Date.now().toString(), rNr: nr, projectId: document.getElementById('f-proj')?.value || '', type: document.getElementById('f-type')?.value || 'interview', date: document.getElementById('f-date')?.value || '', ctxDate: document.getElementById('f-ctx')?.value || '', dem: { age: document.getElementById('f-age')?.value || '', loc: document.getElementById('f-loc')?.value || '', kids: document.getElementById('f-kids')?.value || '', other: document.getElementById('f-other')?.value || '' }, notes: document.getElementById('f-notes')?.value || '', content: cnt, images: [...S.formImgs] };
+  if (editId) S.respondents = S.respondents.map(x => x.id === editId ? r : x); else S.respondents.push(r);
+  scheduleSave(); S.selR = r; setView('det-r', r.id);
+}
+
+/* ===== ADD/EDIT PROJECT ===== */
+function buildAddP() {
+  const p = S.selP || { title: '', description: '', script: '', dateStart: '', dateEnd: '', contextNotes: '' }; const isEd = !!S.selP;
+  return `<div class="main-head"><span class="main-title">${isEd ? 'Onderzoek bewerken' : 'Nieuw onderzoek'}</span></div><div class="panel"><div class="form-card"><h2>${isEd ? 'Onderzoek bewerken' : 'Nieuw onderzoek aanmaken'}</h2><div class="form-group"><label>Naam onderzoek *</label><input id="p-title" value="${e(p.title)}" placeholder="bijv. Onboarding Q1 2025" /></div><div class="form-row"><div class="form-group"><label>Startdatum</label><input id="p-start" type="date" value="${p.dateStart || ''}" /></div><div class="form-group"><label>Einddatum</label><input id="p-end" type="date" value="${p.dateEnd || ''}" /></div></div><div class="form-group"><label>Onderzoeksopzet &amp; context</label><textarea id="p-desc" rows="4" placeholder="Doel, centrale vragen\u2026">${e(p.description || '')}</textarea></div><div class="form-group"><label>Tijdgeest / externe factoren</label><textarea id="p-ctx" rows="3" placeholder="bijv. hoge inflatie, nieuwe wetgeving, pandemieherstel\u2026">${e(p.contextNotes || '')}</textarea></div><div class="form-group"><label>Interviewscript (optioneel)</label><textarea id="p-script" rows="8" placeholder="Plak hier het interviewscript\u2026">${e(p.script || '')}</textarea></div><div class="form-actions"><button class="cancel-btn" onclick="setView('projects')">Annuleren</button><button class="submit-btn" onclick="saveProj('${isEd ? p.id : ''}')">${isEd ? 'Wijzigingen opslaan' : 'Onderzoek aanmaken'}</button></div></div></div>`;
+}
+function saveProj(editId) {
+  const title = document.getElementById('p-title')?.value.trim(); if (!title) { alert('Vul een naam in.'); return; }
+  const p = { id: editId || Date.now().toString(), title, description: document.getElementById('p-desc')?.value || '', contextNotes: document.getElementById('p-ctx')?.value || '', script: document.getElementById('p-script')?.value || '', dateStart: document.getElementById('p-start')?.value || '', dateEnd: document.getElementById('p-end')?.value || '' };
+  if (editId) S.projects = S.projects.map(x => x.id === editId ? p : x); else S.projects.push(p);
+  scheduleSave(); S.selP = p; setView('det-p', p.id);
+}
+
+/* ===== SETTINGS VIEW ===== */
+function buildSettings() {
+  const c = getCfg();
+  const connected = isGHConfigured();
+  return `<div class="main-head"><span class="main-title">Instellingen</span></div><div class="panel"><div class="form-card" style="max-width:660px;">
+    <h2>GitHub verbinding</h2>
+    <p style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:20px;">Alle data wordt opgeslagen in een GitHub repository. Zo kunnen je collega's dezelfde data zien en is de tool bereikbaar via een vaste URL.</p>
+
+    <div class="form-sec">
+      <div class="form-sec-title">Verbindingsgegevens</div>
+      <div class="form-row">
+        <div class="form-group"><label>GitHub gebruikersnaam</label><input id="s-owner" value="${e(c.ghOwner || '')}" placeholder="bijv. sessy-research" /></div>
+        <div class="form-group"><label>Repository naam</label><input id="s-repo" value="${e(c.ghRepo || '')}" placeholder="bijv. insights-repository" /></div>
+      </div>
+      <div class="form-group"><label>Personal Access Token</label><input id="s-token" type="password" value="${e(c.ghToken || '')}" placeholder="github_pat_..." /></div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="submit-btn" onclick="saveGHSettings()">Opslaan &amp; verbinden</button>
+        <button class="extract-btn" onclick="testGH()">Test verbinding</button>
+      </div>
+      <div id="conn-result" style="margin-top:10px;min-height:20px;"></div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">Anthropic API key</div>
+      <p style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:12px;">Nodig om AI-vragen te stellen aan je transcripts.</p>
+      <div class="form-group"><label>API key</label><input id="s-ak" type="password" value="${e(c.anthropicKey || '')}" placeholder="sk-ant-..." /></div>
+      <button class="submit-btn" onclick="saveAKSettings()">API key opslaan</button>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">Data</div>
+      <div style="display:flex;gap:8px;">
+        <button class="cancel-btn" onclick="exportData()">Exporteer backup</button>
+        <button class="cancel-btn" onclick="document.getElementById('import-file-s').click()">Importeer data</button>
+        <input type="file" id="import-file-s" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </div>
+
+    <div class="form-sec" style="border:none;padding:0;margin:0;">
+      <details>
+        <summary style="cursor:pointer;font-family:'Quicksand',sans-serif;font-weight:700;color:var(--purple);font-size:15px;margin-bottom:16px;">Hoe stel ik dit in? (stap-voor-stap)</summary>
+
+        <div class="setup-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>GitHub account aanmaken</h4>
+            <p>Ga naar <strong>github.com</strong> en maak een gratis account aan (of log in als je er al een hebt).</p>
+          </div>
+        </div>
+
+        <div class="setup-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Nieuw repository aanmaken</h4>
+            <p>Klik op het <strong>+</strong> icoontje rechtsboven en kies <strong>"New repository"</strong>.<br>
+            Naam: <code>insights-repository</code><br>
+            Kies <strong>Public</strong> (nodig voor gratis GitHub Pages).<br>
+            Vink <strong>"Add a README file"</strong> aan.<br>
+            Klik op <strong>"Create repository"</strong>.</p>
+          </div>
+        </div>
+
+        <div class="setup-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Dit bestand uploaden</h4>
+            <p>Open je nieuwe repository en klik op <strong>"Add file"</strong> > <strong>"Upload files"</strong>.<br>
+            Upload het <code>index.html</code> bestand en klik op <strong>"Commit changes"</strong>.</p>
+          </div>
+        </div>
+
+        <div class="setup-step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>GitHub Pages activeren</h4>
+            <p>Ga naar <strong>Settings</strong> > <strong>Pages</strong> (in de linker zijbalk).<br>
+            Bij "Source" selecteer <strong>"Deploy from a branch"</strong>.<br>
+            Bij "Branch" selecteer <strong>"main"</strong> en <strong>"/ (root)"</strong>.<br>
+            Klik op <strong>Save</strong>.<br>
+            Na 1-2 minuten is je tool beschikbaar op:<br>
+            <code>https://[gebruikersnaam].github.io/insights-repository/</code></p>
+          </div>
+        </div>
+
+        <div class="setup-step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>Personal Access Token aanmaken</h4>
+            <p>Ga naar <strong>github.com</strong> > klik op je profiel-icoon rechtsboven > <strong>Settings</strong>.<br>
+            Scroll naar beneden naar <strong>"Developer settings"</strong> (linker zijbalk, helemaal onderaan).<br>
+            Klik op <strong>"Personal access tokens"</strong> > <strong>"Fine-grained tokens"</strong> > <strong>"Generate new token"</strong>.<br>
+            Naam: <code>Insights Repository</code><br>
+            Expiration: kies <strong>1 jaar</strong> (of langer).<br>
+            Repository access: <strong>"Only select repositories"</strong> > selecteer <code>insights-repository</code>.<br>
+            Bij Permissions > Repository permissions > <strong>Contents</strong>: kies <strong>"Read and write"</strong>.<br>
+            Klik op <strong>"Generate token"</strong> en kopieer de token (begint met <code>github_pat_</code>).</p>
+          </div>
+        </div>
+
+        <div class="setup-step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>Invullen hierboven</h4>
+            <p>Vul je GitHub gebruikersnaam, repository naam en token in de velden hierboven in. Klik op <strong>"Test verbinding"</strong> om te controleren of alles werkt.</p>
+          </div>
+        </div>
+      </details>
+    </div>
+
+  </div></div>`;
+}
+
+function saveGHSettings() {
+  const c = getCfg();
+  c.ghOwner = document.getElementById('s-owner')?.value.trim() || '';
+  c.ghRepo = document.getElementById('s-repo')?.value.trim() || '';
+  c.ghToken = document.getElementById('s-token')?.value.trim() || '';
+  saveCfg(c);
+  const el = document.getElementById('conn-result');
+  if (el) { el.className = 'conn-ok'; el.textContent = 'Instellingen opgeslagen.'; }
+  if (isGHConfigured()) syncFromGH();
+}
+
+function saveAKSettings() {
+  const c = getCfg();
+  c.anthropicKey = document.getElementById('s-ak')?.value.trim() || '';
+  saveCfg(c);
+  alert('API key opgeslagen.');
+}
+
+function saveKeyModal() {
+  const v = document.getElementById('key-input').value.trim();
+  if (!v) return;
+  const c = getCfg(); c.anthropicKey = v; saveCfg(c);
+  document.getElementById('modal').style.display = 'none';
+  if (S.pendingQ) { doSend(S.pendingQ); S.pendingQ = ''; }
+}
+
+async function testGH() {
+  const el = document.getElementById('conn-result');
+  const owner = document.getElementById('s-owner')?.value.trim();
+  const repo = document.getElementById('s-repo')?.value.trim();
+  const token = document.getElementById('s-token')?.value.trim();
+  if (!owner || !repo || !token) { el.className = 'conn-err'; el.textContent = 'Vul alle velden in.'; return; }
+  el.className = ''; el.textContent = 'Testen...'; el.style.color = 'var(--muted)';
+  try {
+    const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (res.status === 404) { el.className = 'conn-err'; el.textContent = 'Repository niet gevonden. Controleer de naam en gebruikersnaam.'; return; }
+    if (res.status === 401 || res.status === 403) { el.className = 'conn-err'; el.textContent = 'Token ongeldig of geen toegang. Controleer je Personal Access Token.'; return; }
+    if (!res.ok) { el.className = 'conn-err'; el.textContent = `GitHub fout: ${res.status}`; return; }
+    const data = await res.json();
+    el.className = 'conn-ok';
+    el.textContent = `Verbonden met ${data.full_name}. Alles werkt.`;
+  } catch (err) { el.className = 'conn-err'; el.textContent = 'Netwerkfout: ' + err.message; }
+}
+
+/* ===== LIGHTBOX ===== */
+let _lbi = [], _lbx = 0;
+function openLB(rId, idx) { const r = S.respondents.find(x => x.id === rId); if (!r?.images?.length) return; _lbi = r.images; _lbx = idx; document.getElementById('lightbox-img').src = _lbi[_lbx]; document.getElementById('lightbox').style.display = 'flex'; }
+function closeLightbox() { document.getElementById('lightbox').style.display = 'none'; }
+
+/* ===== EXPORT / IMPORT ===== */
+function exportData() {
+  const data = { respondents: S.respondents, projects: S.projects, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'insights-repository-backup.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const rCount = data.respondents?.length || 0;
+      const pCount = data.projects?.length || 0;
+      if (!confirm(`Gevonden: ${pCount} onderzoek${pCount === 1 ? '' : 'en'} en ${rCount} respondent${rCount === 1 ? '' : 'en'}. Importeren? Bestaande data blijft behouden.`)) return;
+      if (data.respondents) data.respondents.forEach(r => { if (!S.respondents.find(x => x.id === r.id)) S.respondents.push(r); });
+      if (data.projects) data.projects.forEach(p => { if (!S.projects.find(x => x.id === p.id)) S.projects.push(p); });
+      scheduleSave(); renderSB(); renderMain();
+      alert(`Import geslaagd! ${pCount} onderzoek${pCount === 1 ? '' : 'en'} en ${rCount} respondent${rCount === 1 ? '' : 'en'} toegevoegd.`);
+    } catch (err) { alert('Kon bestand niet lezen. Is het een geldig backup-bestand?'); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+/* ===== SYNC FROM GITHUB ===== */
+async function syncFromGH() {
+  if (!isGHConfigured()) { setSyncSt('offline'); return; }
+  setSyncSt('loading');
+  try {
+    const data = await ghLoad();
+    if (data) {
+      S.respondents = data.respondents || [];
+      S.projects = data.projects || [];
+      setCache();
+      renderSB(); renderMain();
+    }
+    setSyncSt('idle');
+  } catch (err) {
+    console.error('Sync from GH failed:', err);
+    setSyncSt('error');
+  }
+}
+
+/* ===== INIT ===== */
+async function init() {
+  const cache = getCache();
+  if (cache) {
+    S.respondents = cache.respondents || [];
+    S.projects = cache.projects || [];
+    dataSha = cache.sha || null;
+  }
+
+  renderSB();
+
+  if (!isGHConfigured()) {
+    setView('settings');
+    if (!cache) setSyncSt('offline');
+    return;
+  }
+
+  renderMain();
+  await syncFromGH();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && isGHConfigured()) syncFromGH();
+});
+
+init();
+</script>
+</body>
+</html>
