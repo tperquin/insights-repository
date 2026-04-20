@@ -1051,12 +1051,15 @@ async function extractDemo() {
       headers: { 'Content-Type': 'application/json', 'x-api-key': getAK(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
       body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 300, messages: [{ role: 'user', content: `Haal uit deze interviewtranscriptie demografische kenmerken van de respondent op als ze vermeld worden. Geef ALLEEN een JSON object met: age (string of leeg), loc (woonplaats, string of leeg), kids (kinderen, string of leeg), other (overige relevante kenmerken, string of leeg). Geen uitleg, alleen JSON.\n\nTRANSCRIPT:\n${cnt.slice(0, 3000)}` }] })
     });
+    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error?.message || `API fout ${res.status} — controleer je Anthropic API key bij Instellingen.`); }
     const d = await res.json(); const raw = d.content?.find(b => b.type === 'text')?.text || '{}';
-    const demo = JSON.parse(raw.replace(/```json|```/g, '').trim());
-    if (demo.age) document.getElementById('f-age').value = demo.age;
-    if (demo.loc) document.getElementById('f-loc').value = demo.loc;
-    if (demo.kids) document.getElementById('f-kids').value = demo.kids;
-    if (demo.other) document.getElementById('f-other').value = demo.other;
+    let demo; try { demo = JSON.parse(raw.replace(/```json[\s\S]*?```|```/g, '').trim()); } catch { demo = {}; }
+    let filled = 0;
+    if (demo.age)   { document.getElementById('f-age').value  = demo.age;   filled++; }
+    if (demo.loc)   { document.getElementById('f-loc').value  = demo.loc;   filled++; }
+    if (demo.kids)  { document.getElementById('f-kids').value = demo.kids;  filled++; }
+    if (demo.other) { document.getElementById('f-other').value = demo.other; filled++; }
+    if (!filled) btn.textContent = 'Geen kenmerken gevonden in transcript';
   } catch (x) { alert('Kon gegevens niet ophalen: ' + (x.message || 'onbekende fout')); }
   finally { btn.disabled = false; btn.textContent = 'Automatisch invullen uit transcript'; }
 }
